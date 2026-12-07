@@ -1,6 +1,6 @@
 # mailvalid-mcp
 
-MailValid runs a hosted MCP server at **`https://mailvalid.io/mcp/`** (Streamable HTTP transport). Most current MCP clients can connect to it directly — you don't need to install or run anything from this repo in that case.
+MailValid runs a hosted MCP server at **`https://mailvalid.io/mcp`** (Streamable HTTP transport). Most current MCP clients can connect to it directly — you don't need to install or run anything from this repo in that case.
 
 This repo exists for two reasons:
 1. **Documentation** for connecting each major client.
@@ -12,40 +12,34 @@ Per [mailvalid.io/docs](https://mailvalid.io/docs):
 
 | Tool | Cost |
 |---|---|
-| `verify_email` | 1 credit |
-| `submit_bulk_verification` | reserves N credits |
+| `verify_email` | 1 credit (`unknown` results are free) |
+| `submit_bulk_verification` | reserves N credits; unused credits are released |
 | `get_bulk_job` | free |
 | `list_bulk_jobs` | free |
 | `cancel_bulk_job` | free |
-| `get_credit_balance` | free |
-| `verify_email_demo` | free, no auth, rate-limited per IP — see caveat below |
-| `get_api_discovery` | free, no auth |
+| `get_credit_balance` | free — a good first call to check your connection |
 
-Get an API key at [mailvalid.io/signup](https://mailvalid.io/signup) — 100 free credits, no card.
+Every tool needs your API key. Billing is identical to the REST API, and credits never expire.
 
-> **Do not gate signups on `verify_email_demo`.** It performs syntax, disposable-domain,
-> role-account and free-provider checks only. It does **not** perform a DNS lookup: it
-> synthesises an `mx.<domain>` record and reports `domain_valid: true` / `has_mx: true`
-> even for domains that do not resolve. A nonexistent domain comes back as
-> `status: "valid"` with confidence 85. Use `verify_email` for anything load-bearing.
+Get an API key at [mailvalid.io/register](https://mailvalid.io/register) — 100 free credits, no card.
 
 ## Connect directly (recommended)
 
 **Claude Code**
 
 ```bash
-claude mcp add --transport http mailvalid https://mailvalid.io/mcp/ --header "X-API-Key: mv_live_your_key_here"
+claude mcp add --transport http mailvalid https://mailvalid.io/mcp --header "X-API-Key: mv_live_your_key_here"
 ```
 
 **Cursor / VS Code / Windsurf**
 
-Add an MCP server entry pointing at the URL with your API key as a header:
+See [mailvalid.io/docs/mcp](https://mailvalid.io/docs/mcp) for the exact config file for each client. In general, add an MCP server entry pointing at the URL with your API key as a header:
 
 ```json
 {
   "mcpServers": {
     "mailvalid": {
-      "url": "https://mailvalid.io/mcp/",
+      "url": "https://mailvalid.io/mcp",
       "headers": {
         "X-API-Key": "mv_live_your_key_here"
       }
@@ -54,7 +48,7 @@ Add an MCP server entry pointing at the URL with your API key as a header:
 }
 ```
 
-## Connect via this launcher (stdio-only clients)
+## Connect via this launcher (Claude Desktop and other stdio-only clients)
 
 ```bash
 npm install -g @mailvalid/mcp
