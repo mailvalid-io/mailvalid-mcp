@@ -25,8 +25,6 @@ const DOCUMENTED_TOOLS = [
   "list_bulk_jobs",
   "cancel_bulk_job",
   "get_credit_balance",
-  "verify_email_demo",
-  "get_api_discovery",
 ];
 
 const payload = (r) => JSON.parse(r.content.map((c) => c.text).join(""));
@@ -134,33 +132,5 @@ describe("live: hosted MCP server via the stdio launcher", { skip }, () => {
     const list = payload(await client.callTool({ name: "list_bulk_jobs", arguments: {} }));
     assert.ok(Array.isArray(list.jobs));
     assert.ok(list.jobs.some((j) => j.job_id === submitted.job_id));
-  });
-
-  test("demo tool needs no key and flags disposable domains", async () => {
-    const r = await client.callTool({
-      name: "verify_email_demo",
-      arguments: { email: "test@mailinator.com" },
-    });
-    const { result } = payload(r);
-    assert.equal(result.is_disposable, true);
-  });
-
-  /**
-   * Known server-side defect: verify_email_demo does not perform a DNS lookup.
-   * It synthesises `mx.<domain>` and reports domain_valid/has_mx as true even
-   * for domains that do not resolve. This test documents the bug; flip the
-   * assertions once the server is fixed.
-   */
-  test("KNOWN BUG: demo tool fabricates MX data for a nonexistent domain", async () => {
-    const r = await client.callTool({
-      name: "verify_email_demo",
-      arguments: { email: "someone@thisdomaindoesnotexist12345xyz.com" },
-    });
-    const { result } = payload(r);
-
-    assert.equal(result.has_mx, true, "server behaviour changed - demo may now do real DNS");
-    assert.equal(result.mx_records[0].host, "mx.thisdomaindoesnotexist12345xyz.com");
-    assert.equal(result.domain_valid, true);
-    assert.equal(result.status, "valid");
   });
 });
