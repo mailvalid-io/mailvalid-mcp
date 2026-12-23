@@ -89,3 +89,10 @@ npm run test:live   # hits the hosted server and spends credits
 ## License
 
 MIT
+
+
+## MailValid on Glama
+
+[![MailValid Email Verification MCP connector](https://glama.ai/mcp/connectors/io.mailvalid/email-verifier/badges/score.svg)](https://glama.ai/mcp/connectors/io.mailvalid/email-verifier)
+
+The hosted MailValid server is listed on Glama as an MCP connector: [glama.ai/mcp/connectors/io.mailvalid/email-verifier](https://glama.ai/mcp/connectors/io.mailvalid/email-verifier). There you can browse its tools and check its quality score before you connect.
